@@ -12,6 +12,7 @@ import tempfile
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,9 +117,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", choices=("win-x64", "linux-x64", "linux-arm64"), required=True)
     args = parser.parse_args()
-    archives = list((ROOT / "artifacts" / "releases").glob(f"*-{args.runtime}.zip"))
-    assert len(archives) == 1, f"Expected one release archive for {args.runtime}."
-    [archive] = archives
+    version = ET.parse(ROOT / "Directory.Build.props").findtext("./PropertyGroup/Version")
+    archive = ROOT / "artifacts" / "releases" / f"Steam-Auto-Reply-Bot-{version}-{args.runtime}.zip"
     with archive.open("rb") as file:
         assert hashlib.file_digest(file, "sha256").hexdigest() == archive.with_name(archive.name + ".sha256").read_text().split()[0]
     with tempfile.TemporaryDirectory(prefix="steam-reply-smoke-") as temporary:

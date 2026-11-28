@@ -1,14 +1,14 @@
 # Steam auto reply bot by otter setup guide
 
-[Project home](../README.md) · [Downloads](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases)
+[Project home](../README.md) · [Latest downloads](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest)
 
 ## 1. Run the app
 
-| System | Release file | Start command |
+| System | ZIP ends with | Start command |
 | --- | --- | --- |
-| Windows x64 | `Steam-Auto-Reply-Bot-0.1.0-win-x64.zip` | `SteamAutoReplyBot.Desktop.exe` |
-| Linux x64 | `Steam-Auto-Reply-Bot-0.1.0-linux-x64.zip` | `./SteamAutoReplyBot serve` |
-| Linux ARM64 | `Steam-Auto-Reply-Bot-0.1.0-linux-arm64.zip` | `./SteamAutoReplyBot serve` |
+| Windows x64 | `-win-x64.zip` | `SteamAutoReplyBot.Desktop.exe` |
+| Linux x64 | `-linux-x64.zip` | `./SteamAutoReplyBot serve` |
+| Linux ARM64 | `-linux-arm64.zip` | `./SteamAutoReplyBot serve` |
 
 Download the ZIP and matching `.zip.sha256` file from the same release. On Windows, use `Get-FileHash` with the ZIP path and compare the result with the hash in the checksum file. On Linux, run `sha256sum -c` with the checksum filename from the download directory.
 

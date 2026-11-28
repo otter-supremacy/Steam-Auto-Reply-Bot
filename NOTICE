@@ -1,6 +1,8 @@
-Steam auto reply bot by otter is a standalone extraction of the Steam chat reply code from HourBoostr Remastered by Otter.
+Steam auto reply bot by otter is a standalone application. The Steam chat
+reply code was modified for this application on 2026-11-28.
 
-Source: https://github.com/otter-supremacy/HourBoostr-Remastered/tree/765028488e2474bf42ac98336ab31b1b5e38a999
+Source attribution:
+HourBoostr Remastered by Otter: https://github.com/otter-supremacy/HourBoostr-Remastered/tree/765028488e2474bf42ac98336ab31b1b5e38a999
 Original HourBoostr: https://github.com/Ezzpify/HourBoostr
 Original developer: Ezzpify. Upstream contributors: rpges and Kasp42.
 

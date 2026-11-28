@@ -1,10 +1,10 @@
 # Steam auto reply bot by otter
 
-A Windows and Linux app for replying to Steam chats while you’re away. It carries over the private AFK replies, group presets, and Groq reply modes from HourBoostr Remastered by Otter.
+A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic AFK replies for Steam friends and group chats, or use your own Groq API key to generate AI replies. Run it on your computer or a Linux server.
 
-[Download v0.1.0](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/tag/v0.1.0) · [Illustrated setup guide](docs/TUTORIAL.md)
+[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md)
 
-![Steam profile and private AFK settings in the local dashboard](docs/screenshots/dashboard.png)
+![Steam auto-reply dashboard showing a Steam profile, an AFK message, and quiet hours](docs/screenshots/dashboard.png)
 
 *The screenshot shows an example profile before Steam sign-in.*
 
@@ -15,13 +15,29 @@ A Windows and Linux app for replying to Steam chats while you’re away. It carr
 3. Add a Steam profile, sign in, and save your reply settings. The app starts with replies off.
 4. For AI replies, open **Groq setup → Set up Groq** and add your own API key. Preset replies work without Groq.
 
+## Steam AFK and AI reply features
+
 | Mode | What you can configure |
 | --- | --- |
 | Private AFK | One preset for Steam friends, cooldown per friend, quiet hours, and exclusions |
 | Group chat | Three rotating presets per joined chat room, a room cooldown, and sender mentions |
 | AI replies | Independent private and group switches, custom prompts, daily request limits, and a test preview |
 
-On Windows, closing the settings window leaves the bot running in the tray. On Linux, keep the worker running. **Pause replies** stops new replies and cancels pending replies for the selected profile.
+**Pause replies** stops new replies and cancels pending replies for the selected profile.
+
+## Common questions
+
+### Can I send Steam AFK replies without an API key?
+
+Yes. Private AFK messages and rotating group presets work without a Groq account. An API key is needed for AI-generated replies and previews.
+
+### Will the bot keep replying when I close the window?
+
+On Windows, closing the settings window leaves the app running in the system tray. On Linux, replies continue while the worker is running.
+
+### Can I run the Steam bot on a headless Linux server?
+
+Yes. Linux x64 and ARM64 packages include the .NET runtime. Run the worker on your server and use an SSH tunnel to open the local dashboard from your computer. [Headless Linux setup](docs/TUTORIAL.md#linux)
 
 ## Build and verify
 
@@ -38,6 +54,6 @@ In another terminal, use the same `dotnet run` command with `open` in place of `
 
 The automated suite exercises reply behavior using simulated events and mocked Groq responses. The [GitHub Actions workflow](.github/workflows/ci.yml) also runs package smoke tests. The [setup guide](docs/TUTORIAL.md#verify-your-replies) includes steps for a live test with your accounts.
 
-## License and credits
+## License
 
-GPL-3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The reply code is adapted from [HourBoostr Remastered by Otter](https://github.com/otter-supremacy/HourBoostr-Remastered), which continues [HourBoostr by Ezzpify](https://github.com/Ezzpify/HourBoostr).
+Licensed under GPL-3.0. [Full license](LICENSE)
