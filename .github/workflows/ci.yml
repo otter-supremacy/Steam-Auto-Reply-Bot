@@ -1,0 +1,38 @@
+name: Build and test
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            runtime: win-x64
+          - runner: ubuntu-24.04
+            runtime: linux-x64
+          - runner: ubuntu-24.04-arm
+            runtime: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: dotnet restore SteamAutoReplyBot.slnx --locked-mode
+      - run: dotnet build SteamAutoReplyBot.slnx -c Release --no-restore
+      - run: dotnet test SteamAutoReplyBot.slnx -c Release --no-build
+      - run: python scripts/package.py --runtime ${{ matrix.runtime }}
+      - run: python tests/dashboard_smoke.py --runtime ${{ matrix.runtime }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: steam-auto-reply-bot-${{ matrix.runtime }}
+          path: artifacts/releases/*
+          if-no-files-found: error

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steam auto reply bot by otter</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1>Steam auto reply bot <span>by otter</span></h1>
+      <p id="worker-status" role="status">Connecting to local worker…</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="connect-panel" class="notice" aria-live="polite" hidden>
+      <h2 id="connect-title">Open the local dashboard</h2>
+      <p id="connect-message">Use the Windows tray app or run <code>SteamAutoReplyBot open</code> beside the running worker.</p>
+      <button type="button" id="retry">Try again</button>
+    </section>
+
+    <div id="dashboard" class="dashboard" hidden>
+      <aside class="profiles" aria-label="Steam profiles">
+        <h2>Steam profiles</h2>
+        <label for="profiles">Selected profile</label>
+        <select id="profiles"></select>
+        <form id="add-profile" class="profile-form">
+          <label for="profile-label">New profile name</label>
+          <input id="profile-label" maxlength="80" required>
+          <button type="submit" class="secondary">Add profile</button>
+          <p id="profile-feedback" class="feedback" role="status"></p>
+        </form>
+        <nav id="profile-nav" aria-label="Settings sections" hidden>
+          <a href="#steam">Steam connection</a>
+          <a href="#private-replies">Private replies</a>
+          <a href="#group-replies">Group replies</a>
+          <a href="#groq">Groq setup</a>
+        </nav>
+      </aside>
+
+      <div class="content">
+        <section id="steam" class="section">
+          <div id="empty">
+            <h2>Connect Steam</h2>
+            <p>Add a profile to sign in and set up automatic replies.</p>
+          </div>
+          <div id="steam-profile" hidden>
+            <div class="section-heading">
+              <div>
+                <h2 id="active-profile">Steam connection</h2>
+                <p id="session-detail" role="status"></p>
+              </div>
+              <button type="button" id="pause" class="secondary">Pause replies</button>
+            </div>
+            <div id="signin">
+              <div id="signin-options" class="actions" hidden>
+                <button id="qr" type="button">Sign in with QR</button>
+              </div>
+              <div id="qr-panel" hidden>
+                <img id="qr-image" width="155" height="155" alt="Steam Mobile sign-in QR code">
+              </div>
+              <details id="password-panel">
+                <summary>Sign in with password</summary>
+                <form id="password-form" autocomplete="off" class="field-stack">
+                  <label for="login-name">Steam account name</label>
+                  <input id="login-name" maxlength="100" autocomplete="off" required>
+                  <label for="password">Steam password</label>
+                  <input id="password" type="password" maxlength="512" autocomplete="new-password" required>
+                  <button type="submit" class="secondary">Sign in</button>
+                </form>
+              </details>
+              <form id="guard-form" autocomplete="off" class="field-stack" hidden>
+                <label for="guard">Steam Guard code</label>
+                <input id="guard" maxlength="10" spellcheck="false" autocomplete="one-time-code" required>
+                <button type="submit" class="secondary">Submit code</button>
+              </form>
+            </div>
+            <p id="session-feedback" class="feedback" role="status"></p>
+            <div class="actions">
+              <button id="forget" type="button" class="text-button" hidden>End session</button>
+              <button id="remove-profile" type="button" class="text-button">Remove profile</button>
+            </div>
+          </div>
+        </section>
+
+        <form id="reply-settings" hidden>
+          <section id="private-replies" class="section">
+            <div class="section-heading">
+              <h2>Private replies</h2>
+              <label class="check"><input id="private-enabled" type="checkbox"> Enable</label>
+            </div>
+            <p>Replies to messages from Steam friends.</p>
+            <label for="private-message">AFK message</label>
+            <textarea id="private-message" rows="2" maxlength="500" required></textarea>
+            <div class="fields">
+              <div>
+                <label for="private-cooldown">Cooldown per friend (minutes)</label>
+                <input id="private-cooldown" type="number" min="1" max="1440" required>
+              </div>
+              <div>
+                <label for="excluded">Excluded Steam IDs</label>
+                <input id="excluded" type="text" spellcheck="false" aria-describedby="excluded-help">
+                <p id="excluded-help" class="hint">Separate SteamID64 values with spaces or commas.</p>
+              </div>
+            </div>
+            <details id="quiet-options">
+              <summary>Quiet hours</summary>
+              <label class="check"><input id="quiet-enabled" type="checkbox"> Suppress private replies during quiet hours</label>
+              <div class="fields times">
+                <div><label for="quiet-start">Start</label><input id="quiet-start" type="time" required></div>
+                <div><label for="quiet-end">End</label><input id="quiet-end" type="time" required></div>
+                <div><label for="timezone">Time zone</label><select id="timezone" required></select></div>
+              </div>
+              <fieldset id="quiet-days"><legend>Days quiet hours begin</legend></fieldset>
+            </details>
+            <label class="check ai-check"><input id="private-ai" type="checkbox"> Use Groq for private replies</label>
+          </section>
+
+          <section id="group-replies" class="section">
+            <div class="section-heading">
+              <h2>Group replies</h2>
+              <label class="check"><input id="group-enabled" type="checkbox"> Enable</label>
+            </div>
+            <p>Rotate presets in joined Steam chat rooms and mention the sender.</p>
+            <div class="group-messages">
+              <div><label for="group-1">First message</label><textarea id="group-1" rows="2" maxlength="500"></textarea></div>
+              <div><label for="group-2">Second message</label><textarea id="group-2" rows="2" maxlength="500"></textarea></div>
+              <div><label for="group-3">Third message</label><textarea id="group-3" rows="2" maxlength="500"></textarea></div>
+            </div>
+            <label for="group-cooldown">Cooldown per room (seconds)</label>
+            <input id="group-cooldown" class="short-field" type="number" min="1" max="3600" required>
+            <label class="check ai-check"><input id="group-ai" type="checkbox"> Use Groq for group replies</label>
+          </section>
+
+          <section class="section">
+            <h2>AI reply settings</h2>
+            <p>Eligible chat text and recent context go to Groq when AI replies are enabled.</p>
+            <label for="gpt-prompt">GPT reply instructions</label>
+            <textarea id="gpt-prompt" rows="3" maxlength="2000" required></textarea>
+            <label for="qwen-prompt">Qwen reply instructions (optional)</label>
+            <textarea id="qwen-prompt" rows="2" maxlength="2000" placeholder="Use the default Qwen instructions"></textarea>
+            <div class="fields">
+              <div><label for="ai-limit">Daily requests per model</label><input id="ai-limit" type="number" min="1" max="500" required></div>
+              <div><label for="ai-cooldown">AI cooldown (seconds)</label><input id="ai-cooldown" type="number" min="2" max="3600" required></div>
+            </div>
+            <div class="actions save-row">
+              <button type="submit">Save reply settings</button>
+              <p id="settings-feedback" class="feedback" role="status"></p>
+            </div>
+          </section>
+        </form>
+
+        <section id="groq" class="section">
+          <div class="section-heading">
+            <h2>Groq setup</h2>
+            <p id="key-status" class="key-status" role="status"></p>
+          </div>
+          <p>Use your own API key for GPT-OSS 20B. Preset replies work without a key.</p>
+          <details id="tutorial">
+            <summary>Set up Groq</summary>
+            <ol>
+              <li>Create an account or sign in to <a href="https://console.groq.com/login" target="_blank" rel="noopener noreferrer">Groq Console</a>.</li>
+              <li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">API Keys</a>, select <strong>Create API Key</strong>, and copy the key.</li>
+              <li>Paste it into <strong>Groq API key</strong> and select <strong>Save key</strong>.</li>
+              <li>With a Steam profile selected, enter a sample message under <strong>Preview AI reply</strong> and generate a reply.</li>
+            </ol>
+          </details>
+          <form id="key-form" autocomplete="off" class="field-stack">
+            <label for="groq-key">Groq API key</label>
+            <input id="groq-key" type="password" autocomplete="new-password" spellcheck="false" maxlength="256" required>
+            <div class="actions">
+              <button type="submit">Save key</button>
+              <button id="remove-key" class="text-button" type="button" disabled>Remove key</button>
+            </div>
+            <p id="key-feedback" class="feedback" role="status"></p>
+          </form>
+          <details id="qwen-options">
+            <summary>Optional Qwen replies</summary>
+            <p>Qwen 3.8 27B can handle hostile messages. Model access depends on your Groq project.</p>
+            <form id="qwen-form" autocomplete="off" class="field-stack">
+              <label for="qwen-mode">Qwen key</label>
+              <select id="qwen-mode">
+                <option value="off">Off</option>
+                <option value="shared">Use my main Groq key</option>
+                <option value="separate">Use a separate key</option>
+              </select>
+              <div id="qwen-key-field" hidden>
+                <label for="qwen-key">Separate Qwen API key</label>
+                <input id="qwen-key" type="password" autocomplete="new-password" spellcheck="false" maxlength="256">
+              </div>
+              <button type="submit" class="secondary">Save Qwen settings</button>
+              <p id="qwen-feedback" class="feedback" role="status"></p>
+            </form>
+          </details>
+          <div class="usage" aria-label="Today's Groq usage">
+            <p id="gpt-usage"></p>
+            <p id="qwen-usage"></p>
+            <p id="groq-result" class="hint"></p>
+          </div>
+        </section>
+
+        <section class="section" id="preview">
+          <h2>Preview AI reply</h2>
+          <p>Uses your saved reply instructions and one or more Groq requests. Sends nothing to Steam.</p>
+          <form id="preview-form" class="field-stack">
+            <label for="preview-model">Start with</label>
+            <select id="preview-model" class="short-field">
+              <option value="auto">Automatic</option>
+              <option value="gpt">GPT-OSS 20B</option>
+              <option value="qwen">Qwen 3.8 27B</option>
+            </select>
+            <label for="sample">Sample incoming message</label>
+            <textarea id="sample" rows="3" maxlength="1000" required></textarea>
+            <button id="generate" type="submit" class="secondary" aria-describedby="preview-availability" disabled>Generate preview</button>
+            <p id="preview-availability" class="hint" hidden></p>
+            <p id="preview-feedback" class="feedback" role="status"></p>
+            <output id="preview-output" aria-live="polite" hidden></output>
+          </form>
+        </section>
+
+        <section class="section" id="activity" hidden>
+          <details id="activity-details">
+            <summary>Recent reply activity</summary>
+            <p id="activity-empty">No activity for this profile yet.</p>
+            <ol id="events" class="events"></ol>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

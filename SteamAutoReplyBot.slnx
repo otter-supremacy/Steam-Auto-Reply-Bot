@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/SteamAutoReplyBot/SteamAutoReplyBot.csproj" />
+  <Project Path="src/SteamAutoReplyBot.Desktop/SteamAutoReplyBot.Desktop.csproj" />
+  <Project Path="tests/SteamAutoReplyBot.Tests/SteamAutoReplyBot.Tests.csproj" />
+</Solution>
