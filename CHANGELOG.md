@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 · 2026-11-29
 
 - Added joined Steam Community groups and group chats to the dashboard, with individual and bulk departure, confirmation, and per-group results.
 - Added optional auto-join for direct invitations and verified Steam group links. The optional Groq classifier can interpret follow-ups to recently shared links.
@@ -11,3 +11,18 @@
 - Added the Otter logo, river backdrop, Windows window and tray icons, and the creator credit and Steam profile link in the startup dialog and Owner tab.
 
 Group automation starts disabled. Existing reply settings and saved sessions carry forward.
+
+[Release and downloads](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/tag/v0.2.0) · [Illustrated setup guide](docs/TUTORIAL.md)
+
+## 0.1.1 · 2026-11-28
+
+- Expanded the README and illustrated setup guide with platform downloads, Steam sign-in, reply settings, and Groq setup.
+
+[Release notes](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/tag/v0.1.1)
+
+## 0.1.0 · 2026-11-28
+
+- Published the standalone Steam auto-reply bot for Windows x64, Linux x64, and Linux ARM64.
+- Included Steam sign-in, preset private and group replies, optional Groq AI replies, a local dashboard, and the Windows tray app.
+
+[Release notes](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/tag/v0.1.0)

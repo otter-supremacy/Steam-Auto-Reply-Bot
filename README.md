@@ -2,11 +2,11 @@
 
 A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic AFK replies for Steam friends and group chats, or use your own Groq API key to generate AI replies. Run it on your computer or a Linux server.
 
-[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md) · [Changelog](CHANGELOG.md)
+[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md) · [Changelog](CHANGELOG.md) · [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
 
-![Steam auto-reply dashboard showing a Steam profile, an AFK message, and quiet hours](docs/screenshots/dashboard.png)
+![Steam Auto Reply Bot workspace with a connected demo profile, its AFK message, and quiet-hour settings](docs/screenshots/dashboard.png)
 
-*The screenshot shows an example profile before Steam sign-in.*
+*The screenshots use demo profiles, groups, and Groq results.*
 
 ## Get started
 
@@ -15,27 +15,51 @@ A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic
 3. Dismiss the owner popup, add a Steam profile, sign in, and save your reply settings. The app starts with replies and group automation off.
 4. For AI replies, open **Groq setup → Set up Groq** and add your own API key. Preset replies work without Groq.
 
-## Steam AFK and AI reply features
+## Features
 
-| Mode | What you can configure |
+| Feature | What it does |
 | --- | --- |
-| Private AFK | One preset for Steam friends, cooldown per friend, quiet hours, and exclusions |
-| Group chat | Three rotating presets per room, a room cooldown, sender mentions, and per-profile group exclusions |
-| Group membership | View and bulk-leave Steam Community groups and chat groups. Optional auto-join and read-only chat auto-leave |
-| Group Regulars | Watch selected chats and review friend suggestions from people who participate and opt in |
-| AI replies | Independent private and group switches, custom prompts, daily request limits, and a test preview |
+| Steam profiles | Add multiple profiles. Sign in with Steam Mobile QR or a password and Steam Guard. Resume from saved sessions when Steam accepts them. |
+| Private AFK replies | Send a preset to Steam friends. Set a cooldown per friend, quiet hours with a time zone, and exclusions by SteamID64. |
+| Group replies | Rotate three presets per chat room, mention the sender, and set a room cooldown. Exclude group chats from preset and AI replies. |
+| Group membership | See joined group chats and Steam Community groups. Leave one or select several, review the list, and confirm. See which departures Steam confirms. |
+| Auto-join | Choose direct invitations, links from Steam friends, or links in joined group chats. Set a daily limit and optionally let Groq interpret follow-ups to recent links. |
+| Auto-leave | Leave joined read-only group chats after two permission checks. Keep a record of observed departures so auto-join skips them. |
+| Group Regulars | Watch up to five joined chats. Review friend suggestions from participants who opt in, then send a request or dismiss the suggestion. |
+| Groq AI replies | Enable AI separately for private and group replies. Set GPT and optional Qwen prompts and use your own Groq key. |
+| AI preview and usage | Generate a dashboard preview without sending a Steam message. View each model’s requests and tokens for the current UTC day. |
+| Profile controls and activity | Pause or resume replies, end a saved session, remove a local profile, and review reply activity and recent join outcomes. |
+| Windows tray and Linux worker | Open the dashboard from the Windows tray or a local browser. Use SSH forwarding to reach a Linux worker on another machine. |
 
 **Pause replies** stops new replies and group automation for the selected profile. It also cancels pending replies.
 
+## Screenshots
+
+| Group memberships | Bulk leave confirmation |
+| --- | --- |
+| [![Joined group chats and Steam Community groups with two selected memberships](docs/screenshots/joined-groups.png)](docs/screenshots/joined-groups.png) | [![Bulk leave dialog reviewing two selected Steam memberships](docs/screenshots/bulk-leave.png)](docs/screenshots/bulk-leave.png) |
+
+| Group automation | AI preview |
+| --- | --- |
+| [![Group auto-join, auto-leave, invitation sources, and join activity](docs/screenshots/group-automation.png)](docs/screenshots/group-automation.png) | [![Previewing a sample Groq reply with Steam delivery disabled for previews](docs/screenshots/ai-preview.png)](docs/screenshots/ai-preview.png) |
+
+The setup guide includes **Group Regulars**, **Groq setup**, and the startup popup. [Full walkthrough](docs/TUTORIAL.md)
+
 ## Owner
 
-Created and maintained by Otter. The **Owner** tab includes the creator credit, Steam profile, and changelog. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+Created and maintained by **Otter**. The startup popup and **Owner** tab link to the owner’s Steam profile. The **Owner** tab also links to the changelog. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+
+![Owner tab showing Created by Otter, the otter logo, and the Steam profile and changelog links](docs/screenshots/owner-tab.png)
 
 ## Common questions
 
 ### Can I send Steam AFK replies without an API key?
 
 Yes. Private AFK messages and rotating group presets work without a Groq account. An API key is needed for AI-generated replies and previews.
+
+### Can I upgrade without reconnecting every Steam profile?
+
+Keep your existing data directory and extract the full new ZIP. The update uses the settings and saved sessions from that directory. Steam may ask for a new sign-in if a token has expired or been revoked. [Upgrade steps](docs/TUTORIAL.md#upgrade-from-an-earlier-release)
 
 ### Will the bot keep replying when I close the window?
 

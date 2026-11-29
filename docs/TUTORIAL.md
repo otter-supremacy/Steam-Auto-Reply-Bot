@@ -1,6 +1,8 @@
 # Steam auto reply bot by otter setup guide
 
-[Project home](../README.md) · [Latest downloads](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest)
+[Project home](../README.md) · [Latest downloads](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Changelog](../CHANGELOG.md)
+
+The screenshots show demo profiles, group memberships, and Groq results.
 
 ## 1. Run the app
 
@@ -16,7 +18,11 @@ Download the ZIP and matching `.zip.sha256` file from the same release. On Windo
 
 1. Extract the entire ZIP into a folder. Keep the `worker` folder next to `SteamAutoReplyBot.Desktop.exe`.
 2. Run `SteamAutoReplyBot.Desktop.exe`. The settings window uses Microsoft Edge WebView2 when available. The app opens the dashboard in your browser if WebView2 is missing.
-3. Use the tray icon to reopen settings after closing the window. Select **Exit** from the tray menu to stop the bot.
+3. Use the tray icon to reopen settings after closing the window. Select **Exit** from the tray menu to stop the bot. To open directly in the tray, run `SteamAutoReplyBot.Desktop.exe --start-in-tray`.
+
+Select **Continue** on the startup popup to open the workspace. The popup and **Owner** tab both link to the creator’s Steam profile. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+
+![Startup popup with the otter logo, Created by Otter credit, Steam profile link, and Continue button](screenshots/startup-credit.png)
 
 ### Linux
 
@@ -29,6 +35,13 @@ For a headless Linux host, run the worker on the host. On your computer, run `ss
 
 The ZIP includes .NET. Linux still needs the OS libraries required by the runtime. [Microsoft’s Linux installation guide](https://learn.microsoft.com/dotnet/core/install/linux)
 
+### Upgrade from an earlier release
+
+1. Stop the current worker. On Windows, select **Exit** in the tray menu. On Linux, press Ctrl+C in the worker terminal.
+2. Extract the entire new ZIP into its own folder. If you previously used `--data-dir` or `--port`, pass the same values when starting the new copy.
+3. Open the workspace and check each profile. Settings and saved sessions carry forward from the same data directory. New group automation starts off.
+4. Sign in again if Steam asks for a fresh session.
+
 ## 2. Connect Steam and set up replies
 
 1. Enter a local profile name under **Steam profiles** and select **Add profile**.
@@ -37,20 +50,42 @@ The ZIP includes .NET. Linux still needs the OS libraries required by the runtim
 4. To reply in joined group chat rooms, select **Enable** under **Group replies**, fill all three messages, and set the room cooldown. The bot rotates the presets per room and mentions the sender.
 5. Select **Save reply settings**. Use **Pause replies** to pause the selected profile while keeping its Steam connection.
 
-![Private AFK reply settings and Steam sign-in controls](screenshots/dashboard.png)
+The profile selector keeps settings separate for each Steam account. **End session** forgets the selected profile’s saved Steam sign-in. **Remove profile** also removes its local reply settings. **Recent reply activity** shows delivery and connection outcomes. Automatic replies wait at least three seconds before sending, with additional time possible for cooldowns and AI generation.
 
-![Three group presets and the AI reply settings](screenshots/group-replies.png)
+![Connected demo Steam profile with its AFK preset, cooldown, exclusions, and quiet hours](screenshots/dashboard.png)
 
-### Manage Steam groups
+![Three group reply presets, the per-room cooldown, and checkboxes to exclude individual chats](screenshots/group-replies.png)
 
-1. Sign in and select **Groups** in the workspace. Open **Exclude groups from replies** to choose chat groups that should receive no replies. Select **Save reply settings**.
-2. Under **Joined groups**, select individual Steam Community groups or group chats. **Select all** includes both types. Select **Leave selected**, review the memberships, and confirm.
-3. Open **Group automation** to enable auto-join, auto-leave, or both. Choose invitation sources and save with **Save reply settings**.
-4. Open **Group Regulars** to watch up to five joined chats. The app suggests eligible participants who ask to connect. Select **Add friend** and confirm to send a request.
+### Exclusions and group automation
 
-Automatic departures require agreement across two Steam permission checks. The bot saves confirmed departures for the selected profile and skips those groups during auto-join. You can still rejoin manually in Steam. Leaving a private group can require a new invitation. The optional Groq invite classifier sends the relevant follow-up text to Groq. Direct invites and explicit Steam links work without it.
+1. Sign in and select **Groups** in the workspace. Open **Exclude groups from replies** and select the chats to exclude from both AI and preset replies.
+2. Open **Group automation** to enable auto-join, auto-leave, or both.
+3. For auto-join, choose the invitation sources and set the daily attempt limit. Enable the optional Groq classifier if you want the bot to interpret follow-up messages about recent Steam group links.
+4. Select **Save reply settings**. Open **Recent join activity** to see whether the bot joined, skipped, or could not resolve an invitation.
 
-The **Owner** tab links to Otter’s Steam profile and the changelog. The startup popup also contains the Steam link. [Changelog](../CHANGELOG.md)
+Direct invitations and recognized Steam group links work without a Groq key. The optional classifier sends relevant follow-up text to Groq and can choose from recently seen links that the bot has already validated.
+
+Auto-leave checks the selected account’s Steam roles twice before attempting to leave a read-only group chat. It attempts one departure at a time, with a ten-minute interval between attempts for that profile. Auto-join skips groups with an observed departure, even when a fresh invite arrives. You can still rejoin manually in Steam.
+
+![Automatic group joining and read-only departure settings, with a daily limit and recent join activity](screenshots/group-automation.png)
+
+### Leave one group or several
+
+1. Under **Joined groups**, select memberships individually or use **Select all** to include both group chats and Steam Community groups.
+2. Select **Leave selected** and review the account, membership counts, and group names in the confirmation.
+3. Confirm and wait for the results. Refresh the list or check in Steam if a departure is marked unconfirmed. A private group may require a new invite to rejoin.
+
+![Joined group chats and Steam Community groups, including a read-only label](screenshots/joined-groups.png)
+
+![Confirmation dialog listing the selected chat and Community group before leaving](screenshots/bulk-leave.png)
+
+### Review Group Regulars
+
+1. Open **Group Regulars**, select up to five joined chats, and select **Save groups**.
+2. Share the opt-in command displayed by the app if participants want to connect. An eligible person needs activity on three distinct UTC dates within 14 days in the watched chat and an opt-in in that chat.
+3. Use **Add friend** and confirm to send one Steam friend request, or select **Dismiss**. Group Regulars allows one request per profile every 24 hours.
+
+![Group Regulars showing watched groups and a demo participant with Add friend and Dismiss controls](screenshots/group-regulars.png)
 
 ## 3. Add your Groq API key
 
@@ -64,6 +99,13 @@ The **Owner** tab links to Otter’s Steam profile and the changelog. The startu
 
 GPT-OSS 20B uses the main key. **Optional Qwen replies** lets you enable Qwen 3.8 27B for hostile messages with the main key or a separate one. Availability depends on your Groq project. When AI is enabled, eligible Steam messages and recent conversation context go to Groq. [Groq model catalog](https://console.groq.com/docs/models)
 
+- **Prompts** under **AI reply settings** set the tone for GPT and Qwen. A private conversation and each sender within a group room have separate AI context. The worker keeps up to ten recent exchanges in memory and expires inactive context after 20 minutes.
+- **Cooldown and daily limit** control when a profile can request AI replies and how many requests it can make per model. The **Groq setup** panel shows each model’s requests and tokens for the current UTC day. Groq also applies its own limits.
+- **Preset fallback** can be used when the bot detects a provider token limit and occasionally during AI mode. The regular cooldowns and fallback limits still apply.
+- **Preview AI reply** can test automatic routing or a specific model. Previews count against usage and stay in the dashboard.
+
+![Example AI preview showing the selected model, incoming sample, and generated reply](screenshots/ai-preview.png)
+
 ## Verify your replies
 
 1. Generate a Groq preview if you plan to use AI replies.
@@ -76,7 +118,11 @@ GPT-OSS 20B uses the main key. **Optional Qwen replies** lets you enable Qwen 3.
 | Dashboard asks to connect | Open it again from the Windows tray or the active worker’s `open` command. |
 | No private reply | Check that the sender is a Steam friend, the profile is connected, replies are enabled and saved, and quiet hours and cooldown permit delivery. |
 | No group reply | Check that the account is already in the room, all three presets are filled, and the settings are saved. |
+| Auto-leave hasn’t run | Check that the option is enabled for the selected profile. The worker skips chats when Steam has not confirmed their permissions, and it spaces out departures. |
+| Auto-join skipped an invitation | Check the enabled invitation source, the daily limit, and recent join activity. A group this profile left is skipped. |
 | AI preview fails | Check whether the main key is saved, the selected model is available to your Groq project, and the daily budget and provider limits allow another request. |
 | Replies stop when the dashboard closes | Check that the tray process is still running on Windows or that the Linux worker is still running. |
 
-Steam passwords and Steam Guard codes are used during sign-in. Saved session tokens and Groq keys use current-user DPAPI on Windows and owner-only files on Linux. The dashboard listens on loopback. The screenshots show a local example profile with sample settings and no credentials.
+## Local data and access
+
+Steam passwords and Steam Guard codes are used during sign-in. Saved session tokens and Groq keys use current-user DPAPI on Windows and owner-only files on Linux. The dashboard listens on loopback. Keep the URL printed by `open --print-url` private because it pairs a browser with the worker.
