@@ -12,7 +12,6 @@ internal sealed partial class SteamSession
     private readonly GroupMembershipHistory groupMembership;
     private readonly SteamGroupJoin groupTransport;
     private readonly GroupLeaveBatch groupLeaveBatch = new();
-    private readonly GroupAutoLeave groupAutoLeave = new();
     private readonly GroupReplyQueue groupReplyQueue = new();
     private readonly SemaphoreSlim groupDeparture = new(1, 1);
     private readonly ConcurrentDictionary<(ulong Group, ulong Room), uint> groupMessageTimes = new();
@@ -156,7 +155,6 @@ internal sealed partial class SteamSession
             var joinFromGroup = config is { Paused: false } && GroupAutoJoin.Allows(config.Replies.AutoJoinGroups, JoinSource.GroupChat);
             var enabled = replyEnabled || joinFromGroup || selected.Length > 0;
             var checkPosting = config is { Paused: false, Replies.GroupReplies.CheckPostingOnJoin: true } && state.ConnectedSince.HasValue;
-            groupAutoLeave.Configure(checkPosting, state.ConnectedSince, DateTimeOffset.UtcNow);
             var seedMembership = state.ConnectedSince.HasValue && chatMembershipSession != state.ConnectedSince;
             if (!enabled && !groupsActive && !checkPosting && !seedMembership) return;
             var request = new CChatRoom_SetSessionActiveChatRoomGroups_Request();
@@ -164,7 +162,8 @@ internal sealed partial class SteamSession
             {
                 GroupPostingCheck[] postingChecks = [];
                 var joined = await GetRegularGroupsAsync(token, checkPosting ? groups =>
-                    postingChecks = groupAutoLeave.NewJoins(groups, DateTimeOffset.UtcNow).ToArray() : null, owner);
+                    postingChecks = GroupAutoLeave.NewAutoJoins(groups, DateTimeOffset.UtcNow,
+                        (group, joinedAt) => groupMembership.HasAutomaticChatJoin(owner, group, joinedAt)).ToArray() : null, owner);
                 chatMembershipSession = state.ConnectedSince;
                 if (enabled)
                     request.chat_group_ids.AddRange(joined.Where(group => replyEnabled || joinFromGroup || selected.Contains(group.Id))

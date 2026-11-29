@@ -59,13 +59,13 @@ The profile selector keeps settings separate for each Steam account. **End sessi
 ### Exclusions and group automation
 
 1. Sign in and select **Groups** in the workspace. Open **Exclude groups from replies** and select the chats to exclude from both AI and preset replies.
-2. Open **Group automation** to enable auto-join or **Check posting after joining a group chat**.
+2. Open **Group automation** to enable auto-join or **Check posting after auto-joining a group chat**.
 3. For auto-join, choose the invitation sources and set the daily attempt limit. Enable the optional Groq classifier if you want the bot to interpret follow-up messages about recent Steam group links.
 4. Select **Save reply settings**. Open **Recent join activity** to see whether the bot joined, skipped, or could not resolve an invitation.
 
 Direct invitations and recognized Steam group links work without a Groq key. The optional classifier sends relevant follow-up text to Groq and can choose from recently seen links that the bot has already validated.
 
-When the posting check is enabled, the bot tries to send `hi` after a new join. It keeps the chat if Steam accepts the greeting in any verified text room. It leaves only if Steam explicitly denies posting in every verified room. Timeouts, rate limits, incomplete room lists, and existing memberships leave the group in place. Enable the new option separately after upgrading from 0.2.0. Auto-join skips groups with an observed departure, even when a fresh invite arrives. You can still rejoin manually in Steam.
+When the posting check is enabled, the bot tries to send `hi` after auto-joining a group chat. Manual joins are excluded. It keeps the chat if Steam accepts the greeting in any verified text room. It leaves only if Steam explicitly denies posting in every verified room. Timeouts, rate limits, incomplete room lists, and existing memberships leave the group in place. Enable the new option separately after upgrading from 0.2.0. Auto-join skips groups with an observed departure, even when a fresh invite arrives. You can still rejoin manually in Steam.
 
 ![Automatic group joining and posting-check settings, with a daily limit and recent join activity](screenshots/group-automation.png)
 
@@ -118,7 +118,7 @@ GPT-OSS 20B uses the main key. **Optional Qwen replies** lets you enable Qwen 3.
 | Dashboard asks to connect | Open it again from the Windows tray or the active worker’s `open` command. |
 | No private reply | Check that the sender is a Steam friend, the profile is connected, replies are enabled and saved, and quiet hours and cooldown permit delivery. |
 | No group reply | Check that the account is already in the room, all three presets are filled, and the settings are saved. |
-| Auto-leave hasn’t run | Check that the posting option was enabled before the group was joined. The bot keeps existing joins and chats with an uncertain posting result. |
+| Auto-leave hasn’t run | Check that the posting option was enabled before the bot auto-joined the group. The bot keeps existing joins and chats with an uncertain posting result. |
 | Auto-join skipped an invitation | Check the enabled invitation source, the daily limit, and recent join activity. A group this profile left is skipped. |
 | AI preview fails | Check whether the main key is saved, the selected model is available to your Groq project, and the daily budget and provider limits allow another request. |
 | Replies stop when the dashboard closes | Check that the tray process is still running on Windows or that the Linux worker is still running. |

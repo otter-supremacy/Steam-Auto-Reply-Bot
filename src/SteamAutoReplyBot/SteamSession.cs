@@ -75,7 +75,8 @@ internal sealed partial class SteamSession : IAsyncDisposable
         groupMembership = new(store, id);
         groupTransport = new SteamGroupJoin(client, friends, groupChat, () => vault.Get(id)?.RefreshToken,
             IsGroupOwnerConnected, owner => JoinSettings(owner) is { Enabled: true }, RequestGroupSync,
-            groupMembership, () => clanMembershipReady);
+            groupMembership, () => clanMembershipReady,
+            () => store.Account(id) is { Paused: false, Replies.GroupReplies.CheckPostingOnJoin: true });
         autoJoin = new(store, id, JoinSettings, groupTransport.Resolve,
             (message, count, token) => AiReplyService.For(store).InterpretGroupInviteAsync(id, message, count, token),
             stop.Token, groupMembership);

@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Product>Steam auto reply bot by otter</Product>
   </PropertyGroup>
 </Project>

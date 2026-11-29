@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 · 2026-11-29
+
+- Run the posting check only for group chats the bot successfully auto-joins. Manual joins and existing memberships stay in place.
+
 ## 0.2.1 · 2026-11-29
 
 - Replace role-based auto-leave with an opt-in check for new group chats. The bot tries `hi` and leaves only after Steam explicitly denies posting in every verified text room. A successful or uncertain send keeps the membership.
