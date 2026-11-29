@@ -64,9 +64,10 @@ internal sealed class TrayApp : ApplicationContext
     private readonly Form window = new()
     {
         Text = Program.Brand, Width = 1100, Height = 820, MinimumSize = new(540, 450),
-        StartPosition = FormStartPosition.CenterScreen, Icon = SystemIcons.Application
+        StartPosition = FormStartPosition.CenterScreen
     };
     private readonly NotifyIcon tray;
+    private readonly Icon otterIcon;
     private readonly ContextMenuStrip menu = new();
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
     private readonly HttpClient http;
@@ -84,6 +85,10 @@ internal sealed class TrayApp : ApplicationContext
     internal TrayApp(DesktopOptions options, EventWaitHandle activate)
     {
         this.options = options;
+        using (var stream = typeof(TrayApp).Assembly.GetManifestResourceStream("Otter.ico")!)
+        using (var embedded = new Icon(stream))
+            otterIcon = (Icon)embedded.Clone();
+        window.Icon = otterIcon;
         http = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
         {
             BaseAddress = new Uri(options.BaseUrl), Timeout = TimeSpan.FromSeconds(2)
@@ -235,9 +240,9 @@ internal sealed class TrayApp : ApplicationContext
                 if (args.Uri == "about:blank" || Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri)
                     && uri.GetLeftPart(UriPartial.Authority) == options.BaseUrl) return;
                 args.Cancel = true;
-                OpenGroq(args.Uri);
+                OpenAllowedLink(args.Uri);
             };
-            view.NewWindowRequested += (_, args) => { args.Handled = true; OpenGroq(args.Uri); };
+            view.NewWindowRequested += (_, args) => { args.Handled = true; OpenAllowedLink(args.Uri); };
             view.PermissionRequested += (_, args) => args.State = CoreWebView2PermissionState.Deny;
             web.Source = new Uri(PairedUrl);
         }
@@ -250,9 +255,12 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
-    private static void OpenGroq(string url)
+    private static void OpenAllowedLink(string url)
     {
-        if (url is "https://console.groq.com/login" or "https://console.groq.com/keys") OpenBrowser(url);
+        if (url is "https://console.groq.com/login" or "https://console.groq.com/keys"
+            or "https://steamcommunity.com/id/pornhub_sex5/"
+            or "https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/blob/main/CHANGELOG.md")
+            OpenBrowser(url);
     }
 
     private static void OpenBrowser(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
@@ -288,6 +296,7 @@ internal sealed class TrayApp : ApplicationContext
             tray.Dispose();
             menu.Dispose();
             window.Dispose();
+            otterIcon.Dispose();
             worker?.Dispose();
             http.Dispose();
             stop.Dispose();

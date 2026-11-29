@@ -66,7 +66,9 @@ public sealed class DataStore
             var next = JsonDefaults.Clone(settings);
             if (next.Accounts.RemoveAll(profile => profile.Id == id) == 0) throw new KeyNotFoundException("Steam profile not found.");
             Commit(next);
-            File.Delete(Resolve($"group-fallbacks-{id}.json"));
+            foreach (var file in new[] { $"group-fallbacks-{id}.json", $"group-regulars-{id}.json",
+                $"group-auto-join-{id}.json", GroupMembershipHistory.FileName(id) })
+                File.Delete(Resolve(file));
         }
     }
 

@@ -52,13 +52,24 @@ public sealed class AiReplySettings
 public sealed class GroupReplySettings
 {
     public bool Enabled { get; set; }
+    public bool AutoLeaveReadOnlyGroups { get; set; }
     public List<string> Messages { get; set; } = ["", "", ""];
     public int CooldownSeconds { get; set; } = 5;
+    public List<string> ExcludedGroupIds { get; set; } = [];
+
+    internal bool AllowsGroup(ulong id) => Enabled && id != 0 &&
+        !ExcludedGroupIds.Contains(id.ToString(CultureInfo.InvariantCulture));
+
     public void Validate()
     {
         if (Messages is null || Messages.Count != 3 || Messages.Any(x => x is null || x.Length > 500 || (Enabled && string.IsNullOrWhiteSpace(x))))
             throw new ArgumentException("Enter three group replies of 1–500 characters before enabling.");
         if (CooldownSeconds is < 1 or > 3600) throw new ArgumentException("Group reply cooldown must be 1–3600 seconds.");
+        if (ExcludedGroupIds is null || ExcludedGroupIds.Count > 4096 || ExcludedGroupIds.Any(value =>
+            !ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id == 0 ||
+            value != id.ToString(CultureInfo.InvariantCulture)))
+            throw new ArgumentException("Excluded Steam chat group IDs are invalid.");
+        ExcludedGroupIds = [.. ExcludedGroupIds.Distinct()];
     }
 }
 

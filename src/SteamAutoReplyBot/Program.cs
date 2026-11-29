@@ -149,6 +149,26 @@ try
     app.MapGet("/api/accounts/{id}/settings", (string id) => Results.Ok(FindProfile(id).Replies));
     app.MapPut("/api/accounts/{id}/settings", (string id, ReplySettings settings, SteamEngine engine) =>
         Results.Ok(engine.SetReplies(id, settings).Replies));
+    app.MapGet("/api/accounts/{id}/groups", async (string id, bool? statusOnly, SteamEngine engine, CancellationToken token) =>
+    {
+        var session = engine.GroupSession(id);
+        var groups = statusOnly == true ? null : await session.ReadManagedGroupsAsync(token);
+        return Results.Ok(new { groups, job = session.GroupLeaveProgress });
+    });
+    app.MapPost("/api/accounts/{id}/groups", (string id, GroupLeaveRequest request, SteamEngine engine) =>
+        Results.Accepted(value: engine.GroupSession(id).StartGroupLeave(request)));
+    app.MapGet("/api/accounts/{id}/group-regulars", async (string id, SteamEngine engine, CancellationToken token) =>
+        Results.Ok(await engine.GroupSession(id).ReadRegularsAsync(token)));
+    app.MapPut("/api/accounts/{id}/group-regulars", (string id, RegularSettings request, SteamEngine engine) =>
+    {
+        engine.GroupSession(id).ConfigureRegulars(request);
+        return Results.NoContent();
+    });
+    app.MapPost("/api/accounts/{id}/group-regulars", (string id, RegularAction request, SteamEngine engine) =>
+    {
+        engine.GroupSession(id).ActOnRegular(request);
+        return Results.NoContent();
+    });
     app.MapGet("/api/accounts/{id}/activity", (string id, EventLog events) =>
     {
         FindProfile(id);

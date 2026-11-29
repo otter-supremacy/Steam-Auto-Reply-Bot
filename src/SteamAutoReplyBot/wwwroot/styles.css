@@ -32,7 +32,12 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--paper); color: var(--ink); }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #0a201e url("/assets/river-at-dusk.webp") center / cover fixed;
+  color: var(--ink);
+}
 p { margin: 0 0 .75rem; }
 a { color: var(--accent); text-underline-offset: .17em; }
 h1, h2 { font-weight: 650; line-height: 1.15; }
@@ -41,12 +46,23 @@ h1 span { color: var(--muted); font-size: .67em; font-weight: 500; white-space: 
 h2 { font-size: 1.2rem; margin: 0 0 .55rem; }
 .app-header { border-bottom: 1px solid var(--rule); background: var(--surface); }
 .header-inner, .workspace { max-width: 72rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2rem); }
-.header-inner { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.header-inner { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding-block: .8rem; }
+.brand { display: flex; gap: .7rem; align-items: center; }
+.brand img { width: 3.2rem; height: 3.2rem; }
+.app-tabs { display: flex; gap: .5rem; max-width: 72rem; margin: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+.app-tabs button {
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.app-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 #worker-status { margin: 0; color: var(--muted); font-size: .88rem; }
 #worker-status::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border: 1px solid currentColor; margin-right: .5rem; border-radius: 50%; }
 #worker-status[data-online="true"]::before { background: var(--accent); border-color: var(--accent); }
 .dashboard { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
-.profiles { position: sticky; top: 1.4rem; border-top: 3px solid var(--accent); padding: 1.1rem 0; }
+.profiles { position: sticky; top: 1.4rem; border: 1px solid var(--rule); border-top: 3px solid var(--accent); background: var(--surface); padding: 1rem; }
 .profile-form, nav { border-top: 1px solid var(--rule); margin-top: 1rem; padding-top: .75rem; }
 .profile-form button { margin-top: .65rem; }
 nav { display: grid; gap: .35rem; }
@@ -105,6 +121,50 @@ output { display: block; padding: .7rem .85rem; border-left: 3px solid var(--acc
 .events time { color: var(--muted); font-variant-numeric: tabular-nums; }
 #session-detail { overflow-wrap: anywhere; }
 
+dialog {
+  width: min(calc(100% - 2rem), 31rem);
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(4 17 17 / .76); }
+#owner-welcome img { display: block; margin-bottom: .55rem; }
+.owner-card { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 1.1rem; padding: 1.4rem; }
+.owner-card img { width: clamp(5.5rem, 14vw, 10rem); height: auto; }
+.owner-credit { margin-top: .9rem; }
+.link-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: .45rem .85rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 650;
+}
+.secondary-link { background: var(--wash); color: var(--ink); }
+.danger { color: var(--error); background: var(--surface); border-color: var(--error); }
+
+.membership-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.membership-list, #regulars-choices, #group-join-options { display: block; min-width: 0; }
+.membership-options, #regulars-choices, #group-confirm-list {
+  max-block-size: 16rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.membership-option { width: 100%; min-height: 44px; padding: .25rem .2rem; overflow-wrap: anywhere; }
+.membership-badge { display: inline-flex; margin-left: auto; padding: .13rem .35rem; background: var(--wash); color: var(--muted); font-size: .72rem; white-space: nowrap; }
+#groups-result { margin-top: .6rem; }
+.regulars-people { list-style: none; padding: 0; }
+.regulars-people li { padding-block: .65rem; border-top: 1px solid var(--rule); }
+.regulars-people .actions { margin-top: .4rem; }
+
 @media (max-width: 720px) {
   .dashboard { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .profiles { position: static; }
@@ -114,4 +174,6 @@ output { display: block; padding: .7rem .85rem; border-left: 3px solid var(--acc
   .fields, .group-messages, .events li { grid-template-columns: minmax(0, 1fr); }
   .times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .times > :last-child { grid-column: 1 / -1; }
+  .membership-lists, .owner-card { grid-template-columns: minmax(0, 1fr); }
+  .brand img { width: 2.6rem; height: 2.6rem; }
 }

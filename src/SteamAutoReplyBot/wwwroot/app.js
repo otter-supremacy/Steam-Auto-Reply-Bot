@@ -150,6 +150,7 @@ async function selectProfile(id) {
 
 function renderSession() {
   const profile = profiles.find(item => item.id === activeId);
+  groupControls.setProfile(profile);
   show("empty", !profile);
   show("steam-profile", !!profile);
   show("profile-nav", !!profile);
@@ -221,6 +222,15 @@ function populateSettings(settings) {
   groupReplies.messages.forEach((message, index) => { byId("group-" + (index + 1)).value = message; });
   byId("group-cooldown").value = groupReplies.cooldownSeconds;
   byId("group-ai").checked = aiReplies.groups;
+  groupControls.setExcluded(groupReplies.excludedGroupIds);
+  byId("group-auto-leave").checked = Boolean(groupReplies.autoLeaveReadOnlyGroups);
+  const join = settings.autoJoinGroups ?? {};
+  byId("group-auto-join").checked = Boolean(join.enabled);
+  byId("group-join-direct").checked = join.directInvites ?? true;
+  byId("group-join-private").checked = join.privateLinks ?? true;
+  byId("group-join-group").checked = join.groupLinks ?? true;
+  byId("group-join-ai").checked = Boolean(join.smartDetection);
+  byId("group-join-limit").value = join.dailyLimit ?? 5;
   byId("gpt-prompt").value = aiReplies.instructions;
   byId("qwen-prompt").value = aiReplies.qwenInstructions || "";
   byId("ai-limit").value = aiReplies.dailyLimit;
@@ -248,7 +258,14 @@ function replyForm() {
     },
     groupReplies: {
       enabled: checked("group-enabled"), messages: [val("group-1"), val("group-2"), val("group-3")],
-      cooldownSeconds: Number(val("group-cooldown"))
+      cooldownSeconds: Number(val("group-cooldown")),
+      excludedGroupIds: groupControls.excluded(),
+      autoLeaveReadOnlyGroups: checked("group-auto-leave")
+    },
+    autoJoinGroups: {
+      enabled: checked("group-auto-join"), directInvites: checked("group-join-direct"),
+      privateLinks: checked("group-join-private"), groupLinks: checked("group-join-group"),
+      smartDetection: checked("group-join-ai"), dailyLimit: Number(val("group-join-limit"))
     },
     aiReplies: {
       privateMessages: checked("private-enabled") && checked("private-ai"),
@@ -432,6 +449,28 @@ bindForm("preview-form", "preview-feedback", async () => {
   return "Preview ready.";
 });
 
+groupControls.bind();
+const viewTabs = [byId("workspace-tab"), byId("owner-tab")];
+function showView(selectedTab) {
+  for (const tab of viewTabs) {
+    const active = tab === selectedTab;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    show(tab.getAttribute("aria-controls"), active);
+  }
+}
+for (const tab of viewTabs) {
+  tab.addEventListener("click", () => showView(tab));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? viewTabs[0] : event.key === "End" ? viewTabs[1]
+      : viewTabs[1 - viewTabs.indexOf(tab)];
+    showView(next);
+    next.focus();
+  });
+}
+byId("owner-welcome").showModal();
 readPairingLink();
 window.addEventListener("hashchange", () => { if (readPairingLink()) void refresh(); });
 void refresh();

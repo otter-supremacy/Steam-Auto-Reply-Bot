@@ -43,6 +43,13 @@ public sealed class SteamEngine(DataStore store, SecretVault vault, EventLog eve
     public bool SubmitGuard(string id, string code) =>
         sessions.TryGetValue(id, out var session) && session.SubmitGuard(code);
 
+    internal SteamSession GroupSession(string id)
+    {
+        if (store.Account(id) is null) throw new KeyNotFoundException("Steam profile not found.");
+        return sessions.TryGetValue(id, out var session) ? session
+            : throw new ArgumentException("Sign in to Steam to manage joined groups.");
+    }
+
     public AccountSettings SetPaused(string id, bool paused)
     {
         var profile = store.Update(id, account => account.Paused = paused);

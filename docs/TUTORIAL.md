@@ -41,6 +41,17 @@ The ZIP includes .NET. Linux still needs the OS libraries required by the runtim
 
 ![Three group presets and the AI reply settings](screenshots/group-replies.png)
 
+### Manage Steam groups
+
+1. Sign in and select **Groups** in the workspace. Open **Exclude groups from replies** to choose chat groups that should receive no replies. Select **Save reply settings**.
+2. Under **Joined groups**, select individual Steam Community groups or group chats. **Select all** includes both types. Select **Leave selected**, review the memberships, and confirm.
+3. Open **Group automation** to enable auto-join, auto-leave, or both. Choose invitation sources and save with **Save reply settings**.
+4. Open **Group Regulars** to watch up to five joined chats. The app suggests eligible participants who ask to connect. Select **Add friend** and confirm to send a request.
+
+Automatic departures require agreement across two Steam permission checks. The bot saves confirmed departures for the selected profile and skips those groups during auto-join. You can still rejoin manually in Steam. Leaving a private group can require a new invitation. The optional Groq invite classifier sends the relevant follow-up text to Groq. Direct invites and explicit Steam links work without it.
+
+The **Owner** tab links to Otter’s Steam profile and the changelog. The startup popup also contains the Steam link. [Changelog](../CHANGELOG.md)
+
 ## 3. Add your Groq API key
 
 1. Open **Groq setup → Set up Groq**. Follow the link to the Groq Console and create an account or sign in. [Groq Console](https://console.groq.com/login)

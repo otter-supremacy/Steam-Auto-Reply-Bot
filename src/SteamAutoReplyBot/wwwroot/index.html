@@ -4,18 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Steam auto reply bot by otter</title>
+  <link rel="icon" href="/assets/otter.webp" type="image/webp">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/groups.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
-      <h1>Steam auto reply bot <span>by otter</span></h1>
+      <div class="brand"><img src="/assets/otter.webp" width="64" height="64" alt="">
+        <h1>Steam Auto Reply Bot <span>by Otter</span></h1>
+      </div>
       <p id="worker-status" role="status">Connecting to local worker…</p>
+    </div>
+    <div class="app-tabs" role="tablist" aria-label="App views">
+      <button type="button" id="workspace-tab" role="tab" aria-controls="workspace" aria-selected="true">Workspace</button>
+      <button type="button" id="owner-tab" role="tab" aria-controls="owner" aria-selected="false" tabindex="-1">Owner</button>
     </div>
   </header>
 
-  <main class="workspace">
+  <main>
+  <div class="workspace" id="workspace" role="tabpanel" aria-labelledby="workspace-tab">
     <section id="connect-panel" class="notice" aria-live="polite" hidden>
       <h2 id="connect-title">Open the local dashboard</h2>
       <p id="connect-message">Use the Windows tray app or run <code>SteamAutoReplyBot open</code> beside the running worker.</p>
@@ -36,7 +45,7 @@
         <nav id="profile-nav" aria-label="Settings sections" hidden>
           <a href="#steam">Steam connection</a>
           <a href="#private-replies">Private replies</a>
-          <a href="#group-replies">Group replies</a>
+          <a href="#group-replies">Groups</a>
           <a href="#groq">Groq setup</a>
         </nav>
       </aside>
@@ -133,6 +142,29 @@
             <label for="group-cooldown">Cooldown per room (seconds)</label>
             <input id="group-cooldown" class="short-field" type="number" min="1" max="3600" required>
             <label class="check ai-check"><input id="group-ai" type="checkbox"> Use Groq for group replies</label>
+            <details id="group-exclusions">
+              <summary>Exclude groups from replies</summary>
+              <p class="hint">Selected group chats are excluded from both preset and AI replies.</p>
+              <p id="exclusion-empty" class="hint" role="status"></p>
+              <div id="group-exclusion-options" class="membership-options"></div>
+            </details>
+            <details id="group-automation">
+              <summary>Group automation</summary>
+              <label class="check"><input id="group-auto-leave" type="checkbox"> Automatically leave read-only group chats</label>
+              <p class="hint">Requires two Steam permission checks. You may need a new invitation to rejoin.</p>
+              <label class="check"><input id="group-auto-join" type="checkbox"> Automatically join Steam groups</label>
+              <fieldset id="group-join-options">
+                <legend>Invitation sources</legend>
+                <label class="check"><input id="group-join-direct" type="checkbox"> Direct Steam group invitations</label>
+                <label class="check"><input id="group-join-private" type="checkbox"> Group links in messages from Steam friends</label>
+                <label class="check"><input id="group-join-group" type="checkbox"> Group links in joined chat rooms</label>
+                <label class="check"><input id="group-join-ai" type="checkbox"> Use Groq to interpret follow-ups to recent group links</label>
+                <label for="group-join-limit">Daily join attempt limit</label>
+                <input id="group-join-limit" class="short-field" type="number" min="1" max="25" required>
+              </fieldset>
+              <p class="hint">Steam links and direct invites work without Groq. Auto-join skips groups this profile has left.</p>
+              <details><summary>Recent join activity</summary><ol class="events" id="group-join-activity"></ol></details>
+            </details>
           </section>
 
           <section class="section">
@@ -152,6 +184,34 @@
             </div>
           </section>
         </form>
+
+        <section id="groups" class="section" hidden>
+          <div class="section-heading">
+            <div><h2>Joined groups</h2><p>Review or leave memberships for the selected Steam profile.</p></div>
+            <button type="button" id="groups-refresh" class="secondary">Refresh</button>
+          </div>
+          <p id="groups-status" role="status"></p>
+          <div class="actions">
+            <button type="button" id="groups-select" class="secondary" disabled>Select all</button>
+            <button type="button" id="groups-leave" class="danger" disabled>Leave selected</button>
+          </div>
+          <div id="groups-list" class="membership-lists"></div>
+          <div id="groups-result" aria-live="polite"></div>
+        </section>
+
+        <section id="group-regulars" class="section" hidden>
+          <details id="regulars-details">
+            <summary>Group Regulars</summary>
+            <p>Review friend suggestions from people who opt in after chatting on three days within a two-week period.</p>
+            <p id="regulars-instructions" class="hint"></p>
+            <form id="regulars-form">
+              <fieldset id="regulars-choices"><legend>Groups to watch (up to five)</legend></fieldset>
+              <button type="submit" class="secondary">Save groups</button>
+            </form>
+            <p id="regulars-status" role="status"></p>
+            <ul id="regulars-people" class="regulars-people"></ul>
+          </details>
+        </section>
 
         <section id="groq" class="section">
           <div class="section-heading">
@@ -230,6 +290,45 @@
         </section>
       </div>
     </div>
+  </div>
+
+  <div class="workspace" id="owner" role="tabpanel" aria-labelledby="owner-tab" hidden>
+    <section class="section owner-card">
+      <img src="/assets/otter.webp" width="160" height="160" alt="Otter logo">
+      <div>
+        <h2>Created by Otter</h2>
+        <p>Owner and maintainer of Steam Auto Reply Bot.</p>
+        <div class="actions">
+          <a class="link-button" href="https://steamcommunity.com/id/pornhub_sex5/" target="_blank" rel="noopener noreferrer">Otter’s Steam profile</a>
+          <a class="link-button secondary-link" href="https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        </div>
+        <p class="hint owner-credit">Based on HourBoostr Remastered and Ezzpify’s original HourBoostr.</p>
+      </div>
+    </section>
+  </div>
   </main>
+
+  <dialog id="owner-welcome" aria-labelledby="owner-welcome-title">
+    <img src="/assets/otter.webp" width="108" height="108" alt="">
+    <h2 id="owner-welcome-title">Created by Otter</h2>
+    <p>Steam Auto Reply Bot</p>
+    <div class="actions">
+      <a class="link-button secondary-link" href="https://steamcommunity.com/id/pornhub_sex5/" target="_blank" rel="noopener noreferrer">Otter’s Steam profile</a>
+      <form method="dialog"><button type="submit" autofocus>Continue</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="group-confirm" aria-labelledby="group-confirm-title">
+    <form id="group-confirm-form">
+      <h2 id="group-confirm-title">Confirm Steam action</h2>
+      <p id="group-confirm-description"></p>
+      <details id="group-confirm-review" hidden><summary>Review selected memberships</summary><ul id="group-confirm-list"></ul></details>
+      <p id="group-confirm-feedback" class="feedback" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="group-confirm-cancel" class="secondary" autofocus>Cancel</button>
+        <button type="submit" id="group-confirm-submit">Confirm</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

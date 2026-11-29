@@ -20,7 +20,7 @@ internal sealed class AiModelRequestUsage : AiReplyUsage
     public Dictionary<string, int> Qwen { get; set; } = [];
 }
 
-public sealed class AiReplyService(DataStore store, HttpClient http, TimeProvider? timeProvider = null)
+public sealed partial class AiReplyService(DataStore store, HttpClient http, TimeProvider? timeProvider = null)
 {
     public const string Model = "openai/gpt-oss-20b";
     internal const string QwenModel = "qwen/qwen3.8-27b";
@@ -196,7 +196,7 @@ public sealed class AiReplyService(DataStore store, HttpClient http, TimeProvide
             requestBudgets = new { gpt = gpt + legacy, qwen = qwen + legacy, limit = DailyModelLimit, legacy } };
     }
 
-    internal bool ReserveRequest(string accountId, int dailyLimit, DateTimeOffset now, string model)
+    internal bool ReserveRequest(string accountId, int dailyLimit, DateTimeOffset now, string model, bool updateReplySpacing = true)
     {
         lock (usageGate)
         {
@@ -209,7 +209,7 @@ public sealed class AiReplyService(DataStore store, HttpClient http, TimeProvide
                 return false;
             bucket[accountId] = accountCount + 1;
             store.Write("ai-usage.json", usage);
-            lastRequest = now;
+            if (updateReplySpacing) lastRequest = now;
             return true;
         }
     }

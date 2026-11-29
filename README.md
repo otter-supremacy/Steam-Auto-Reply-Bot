@@ -2,7 +2,7 @@
 
 A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic AFK replies for Steam friends and group chats, or use your own Groq API key to generate AI replies. Run it on your computer or a Linux server.
 
-[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md)
+[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md) · [Changelog](CHANGELOG.md)
 
 ![Steam auto-reply dashboard showing a Steam profile, an AFK message, and quiet hours](docs/screenshots/dashboard.png)
 
@@ -12,7 +12,7 @@ A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic
 
 1. Download the ZIP for Windows x64, Linux x64, or Linux ARM64 from [Releases](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases).
 2. Extract the full archive. On Windows, open `SteamAutoReplyBot.Desktop.exe`. On Linux, run `./SteamAutoReplyBot serve` and then `./SteamAutoReplyBot open` in another terminal.
-3. Add a Steam profile, sign in, and save your reply settings. The app starts with replies off.
+3. Dismiss the owner popup, add a Steam profile, sign in, and save your reply settings. The app starts with replies and group automation off.
 4. For AI replies, open **Groq setup → Set up Groq** and add your own API key. Preset replies work without Groq.
 
 ## Steam AFK and AI reply features
@@ -20,10 +20,16 @@ A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic
 | Mode | What you can configure |
 | --- | --- |
 | Private AFK | One preset for Steam friends, cooldown per friend, quiet hours, and exclusions |
-| Group chat | Three rotating presets per joined chat room, a room cooldown, and sender mentions |
+| Group chat | Three rotating presets per room, a room cooldown, sender mentions, and per-profile group exclusions |
+| Group membership | View and bulk-leave Steam Community groups and chat groups. Optional auto-join and read-only chat auto-leave |
+| Group Regulars | Watch selected chats and review friend suggestions from people who participate and opt in |
 | AI replies | Independent private and group switches, custom prompts, daily request limits, and a test preview |
 
-**Pause replies** stops new replies and cancels pending replies for the selected profile.
+**Pause replies** stops new replies and group automation for the selected profile. It also cancels pending replies.
+
+## Owner
+
+Created and maintained by Otter. The **Owner** tab includes the creator credit, Steam profile, and changelog. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
 
 ## Common questions
 

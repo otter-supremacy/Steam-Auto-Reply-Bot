@@ -36,7 +36,7 @@ def package(dotnet, runtime, version, destination):
         else:
             publish(dotnet, WORKER, runtime, stage)
 
-        for filename in ("README.md", "LICENSE", "NOTICE"):
+        for filename in ("README.md", "CHANGELOG.md", "LICENSE", "NOTICE"):
             shutil.copyfile(ROOT / filename, stage / filename)
         (stage / "docs").mkdir()
         shutil.copyfile(ROOT / "docs" / "TUTORIAL.md", stage / "docs" / "TUTORIAL.md")

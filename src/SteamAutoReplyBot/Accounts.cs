@@ -28,14 +28,16 @@ public sealed record ReplySettings
     public AfkSettings Afk { get; init; } = new();
     public GroupReplySettings GroupReplies { get; init; } = new();
     public AiReplySettings AiReplies { get; init; } = new();
+    public AutoJoinSettings AutoJoinGroups { get; init; } = new();
 
     public void Validate()
     {
-        if (Afk is null || GroupReplies is null || AiReplies is null)
+        if (Afk is null || GroupReplies is null || AiReplies is null || AutoJoinGroups is null)
             throw new ArgumentException("Reply settings are incomplete.");
         Afk.Validate();
         GroupReplies.Validate();
         AiReplies.Validate();
+        if (AutoJoinGroups.DailyLimit is < 1 or > 25) throw new ArgumentException("Daily Steam group join limit must be 1–25.");
     }
 }
 
@@ -46,6 +48,9 @@ public sealed class AccountView
     public bool LoggedIn { get; set; }
     public bool HasSavedSession { get; set; }
     public string? PersonaName { get; set; }
+    public string? SteamId { get; set; }
+    public DateTimeOffset? ConnectedSince { get; set; }
+    public GroupJoinActivity[] GroupJoinActivity { get; set; } = [];
     public byte[]? QrPng { get; set; }
 }
 
