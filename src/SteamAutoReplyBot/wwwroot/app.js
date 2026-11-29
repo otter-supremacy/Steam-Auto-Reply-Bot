@@ -223,7 +223,7 @@ function populateSettings(settings) {
   byId("group-cooldown").value = groupReplies.cooldownSeconds;
   byId("group-ai").checked = aiReplies.groups;
   groupControls.setExcluded(groupReplies.excludedGroupIds);
-  byId("group-auto-leave").checked = Boolean(groupReplies.autoLeaveReadOnlyGroups);
+  byId("group-check-posting").checked = Boolean(groupReplies.checkPostingOnJoin);
   const join = settings.autoJoinGroups ?? {};
   byId("group-auto-join").checked = Boolean(join.enabled);
   byId("group-join-direct").checked = join.directInvites ?? true;
@@ -260,7 +260,7 @@ function replyForm() {
       enabled: checked("group-enabled"), messages: [val("group-1"), val("group-2"), val("group-3")],
       cooldownSeconds: Number(val("group-cooldown")),
       excludedGroupIds: groupControls.excluded(),
-      autoLeaveReadOnlyGroups: checked("group-auto-leave")
+      checkPostingOnJoin: checked("group-check-posting")
     },
     autoJoinGroups: {
       enabled: checked("group-auto-join"), directInvites: checked("group-join-direct"),

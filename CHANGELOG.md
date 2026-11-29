@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 · 2026-11-29
+
+- Replace role-based auto-leave with an opt-in check for new group chats. The bot tries `hi` and leaves only after Steam explicitly denies posting in every verified text room. A successful or uncertain send keeps the membership.
+- Keep existing chats outside the posting check. After upgrading, enable **Check posting after joining a group chat** if you want to use it.
+
 ## 0.2.0 · 2026-11-29
 
 - Added joined Steam Community groups and group chats to the dashboard, with individual and bulk departure, confirmation, and per-group results.

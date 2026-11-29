@@ -159,7 +159,6 @@ dialog::backdrop { background: rgb(4 17 17 / .76); }
   scrollbar-gutter: stable;
 }
 .membership-option { width: 100%; min-height: 44px; padding: .25rem .2rem; overflow-wrap: anywhere; }
-.membership-badge { display: inline-flex; margin-left: auto; padding: .13rem .35rem; background: var(--wash); color: var(--muted); font-size: .72rem; white-space: nowrap; }
 #groups-result { margin-top: .6rem; }
 .regulars-people { list-style: none; padding: 0; }
 .regulars-people li { padding-block: .65rem; border-top: 1px solid var(--rule); }

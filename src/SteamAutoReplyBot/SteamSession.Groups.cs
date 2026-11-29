@@ -20,7 +20,7 @@ internal sealed partial class SteamSession
     private volatile RegularGroup[] regularGroups = [];
     private readonly HashSet<ulong> pendingClans = [];
     private volatile bool clanMembershipReady;
-    private DateTimeOffset? lastPermissionSession;
+    private DateTimeOffset nextPostingCheck;
     private DateTimeOffset? chatMembershipSession;
     private DateTimeOffset nextPendingClanSweep;
 
@@ -155,30 +155,22 @@ internal sealed partial class SteamSession
             var replyEnabled = config is { Paused: false, Replies.GroupReplies.Enabled: true };
             var joinFromGroup = config is { Paused: false } && GroupAutoJoin.Allows(config.Replies.AutoJoinGroups, JoinSource.GroupChat);
             var enabled = replyEnabled || joinFromGroup || selected.Length > 0;
-            var autoLeave = config is { Paused: false, Replies.GroupReplies.AutoLeaveReadOnlyGroups: true }
-                && state.ConnectedSince.HasValue;
-            var localAccountId = client.SteamID?.AccountID ?? 0;
+            var checkPosting = config is { Paused: false, Replies.GroupReplies.CheckPostingOnJoin: true } && state.ConnectedSince.HasValue;
+            groupAutoLeave.Configure(checkPosting, state.ConnectedSince, DateTimeOffset.UtcNow);
             var seedMembership = state.ConnectedSince.HasValue && chatMembershipSession != state.ConnectedSince;
-            if (!autoLeave || lastPermissionSession != state.ConnectedSince) groupAutoLeave.ClearEvidence();
-            lastPermissionSession = state.ConnectedSince;
-            if (!enabled && !groupsActive && !autoLeave && !seedMembership) return;
+            if (!enabled && !groupsActive && !checkPosting && !seedMembership) return;
             var request = new CChatRoom_SetSessionActiveChatRoomGroups_Request();
-            if (enabled || autoLeave || seedMembership)
+            if (enabled || checkPosting || seedMembership)
             {
-                HashSet<ulong> readOnly = [];
-                var joined = await GetRegularGroupsAsync(token, autoLeave ? groups =>
-                {
-                    readOnly = groups.Where(group => group.group_summary is not null)
-                        .GroupBy(group => group.group_summary.chat_group_id)
-                        .Where(group => group.Count() == 1 && GroupAutoLeave.IsReadOnly(group.First(), localAccountId))
-                        .Select(group => group.Key).ToHashSet();
-                } : null, owner);
+                GroupPostingCheck[] postingChecks = [];
+                var joined = await GetRegularGroupsAsync(token, checkPosting ? groups =>
+                    postingChecks = groupAutoLeave.NewJoins(groups, DateTimeOffset.UtcNow).ToArray() : null, owner);
                 chatMembershipSession = state.ConnectedSince;
-                var left = autoLeave ? await LeaveReadOnlyGroupAsync(state, readOnly, token) : null;
                 if (enabled)
                     request.chat_group_ids.AddRange(joined.Where(group => replyEnabled || joinFromGroup || selected.Contains(group.Id))
-                        .Select(group => ulong.Parse(group.Id, System.Globalization.CultureInfo.InvariantCulture))
-                        .Where(group => group != left));
+                        .Select(group => ulong.Parse(group.Id, System.Globalization.CultureInfo.InvariantCulture)));
+                if (postingChecks.Length > 0)
+                    _ = CheckNewGroupPostingAsync(state, postingChecks, token);
             }
             if (!enabled && !groupsActive) return;
             token.ThrowIfCancellationRequested();
@@ -194,31 +186,57 @@ internal sealed partial class SteamSession
         }
         catch (Exception)
         {
-            groupAutoLeave.ClearEvidence();
             if (!token.IsCancellationRequested) events.Add("warning", id, "Steam group sync could not be completed. HourBoostr will retry.");
         }
         finally { groupSync.Release(); }
     }
-    private async Task<ulong?> LeaveReadOnlyGroupAsync(AccountView state, IReadOnlySet<ulong> readOnly, CancellationToken token)
+    private async Task CheckNewGroupPostingAsync(AccountView state, GroupPostingCheck[] checks, CancellationToken token)
     {
-        if (groupLeaveBatch.Running || !await groupDeparture.WaitAsync(0)) return null;
+        if (groupLeaveBatch.Running || !await groupDeparture.WaitAsync(0)) return;
         try
         {
-            var current = Snapshot();
-            if (token.IsCancellationRequested || !client.IsConnected || current.ConnectedSince != state.ConnectedSince ||
-                current.SteamId != state.SteamId || store.Account(id) is not { Paused: false, Replies.GroupReplies.AutoLeaveReadOnlyGroups: true })
+            bool CanCheck()
             {
-                groupAutoLeave.ClearEvidence();
-                return null;
+                if (token.IsCancellationRequested || groupLeaveBatch.Running || !IsGroupOwnerConnected(state.SteamId!)) return false;
+                lock (gate) if (view.ConnectedSince != state.ConnectedSince) return false;
+                return store.Account(id) is { Paused: false, Replies.GroupReplies.CheckPostingOnJoin: true };
             }
-            if (groupAutoLeave.Observe(readOnly, DateTimeOffset.UtcNow) is not ulong group) return null;
-            if (await LeaveSteamChatAsync(state.SteamId!, group, token) != EResult.OK)
+
+            if (!CanCheck() || DateTimeOffset.UtcNow < nextPostingCheck) return;
+            var owner = state.SteamId!;
+            var check = checks.FirstOrDefault(item => groupMembership.ClaimPostingCheck(owner, item.Group, item.JoinedAt));
+            if (check is null) return;
+            nextPostingCheck = DateTimeOffset.UtcNow.AddSeconds(20);
+            var result = await GroupAutoLeave.CheckAsync(check, async (room, message, cancellation) =>
             {
-                events.Add("warning", id, $"Steam declined an automatic departure from chat group {group}.");
-                return null;
+                var response = await groupChat.SendChatMessage(new CChatRoom_SendChatMessage_Request
+                {
+                    chat_group_id = check.Group, chat_id = room, message = message, echo_to_sender = false
+                }).ToTask().WaitAsync(TimeSpan.FromSeconds(5), cancellation);
+                return response.Result;
+            }, CanCheck, token);
+
+            if (result == GroupPostingResult.Denied && CanCheck())
+            {
+                var latest = await GetChatGroupPairsAsync(owner, token);
+                if (CanCheck() && GroupAutoLeave.IsSameJoin(check, latest) &&
+                    await LeaveSteamChatAsync(owner, check.Group, token) == EResult.OK)
+                {
+                    events.Add("info", id, $"Automatically left Steam chat group {check.Group} after Steam denied posting.");
+                    RequestGroupSync();
+                    return;
+                }
             }
-            events.Add("info", id, $"Automatically left read-only Steam chat group {group}.");
-            return group;
+
+            if (!token.IsCancellationRequested)
+                events.Add("info", id, result == GroupPostingResult.Sent
+                    ? $"Steam accepted the greeting in new chat group {check.Group}. Membership kept."
+                    : $"No group departure was confirmed for chat group {check.Group}.");
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            if (!token.IsCancellationRequested) events.Add("warning", id, "The new group posting check could not be completed.");
         }
         finally { groupDeparture.Release(); }
     }
@@ -257,11 +275,10 @@ internal sealed partial class SteamSession
     {
         var pairs = await GetChatGroupPairsAsync(state.SteamId, token);
         RequireSameGroupConnection(state);
-        var localAccountId = client.SteamID?.AccountID ?? 0;
         var groups = pairs.Where(group => group.user_chat_group_state is { time_joined: > 0 } &&
             group.group_summary is { chat_group_id: > 0 })
             .Select(group => new ManagedSteamGroup("chat", group.group_summary.chat_group_id.ToString(),
-                group.group_summary.chat_group_name ?? "Steam group chat", GroupAutoLeave.IsReadOnly(group, localAccountId))).ToList();
+                group.group_summary.chat_group_name ?? "Steam group chat")).ToList();
         var clanCount = friends.GetClanCount();
         for (var index = 0; index < clanCount; index++)
         {

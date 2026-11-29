@@ -24,7 +24,7 @@ A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic
 | Group replies | Rotate three presets per chat room, mention the sender, and set a room cooldown. Exclude group chats from preset and AI replies. |
 | Group membership | See joined group chats and Steam Community groups. Leave one or select several, review the list, and confirm. See which departures Steam confirms. |
 | Auto-join | Choose direct invitations, links from Steam friends, or links in joined group chats. Set a daily limit and optionally let Groq interpret follow-ups to recent links. |
-| Auto-leave | Leave joined read-only group chats after two permission checks. Keep a record of observed departures so auto-join skips them. |
+| Auto-leave | Optionally try `hi` after joining a group chat. Leave only when Steam explicitly denies posting in every verified text room. Auto-join skips recorded departures. |
 | Group Regulars | Watch up to five joined chats. Review friend suggestions from participants who opt in, then send a request or dismiss the suggestion. |
 | Groq AI replies | Enable AI separately for private and group replies. Set GPT and optional Qwen prompts and use your own Groq key. |
 | AI preview and usage | Generate a dashboard preview without sending a Steam message. View each model’s requests and tokens for the current UTC day. |

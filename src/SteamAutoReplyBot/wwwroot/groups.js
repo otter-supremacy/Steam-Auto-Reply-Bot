@@ -13,7 +13,7 @@ const groupControls = (() => {
     return node;
   }
 
-  function choice(value, label, active, update, readOnly = false) {
+  function choice(value, label, active, update) {
     const row = element("label", "", "check membership-option");
     const input = element("input");
     input.type = "checkbox";
@@ -21,7 +21,6 @@ const groupControls = (() => {
     input.value = value;
     input.addEventListener("change", () => update(input.checked));
     row.append(input, element("span", label));
-    if (readOnly) row.append(element("span", "Read-only", "membership-badge"));
     return row;
   }
 
@@ -36,7 +35,7 @@ const groupControls = (() => {
       rows.append(choice(key, item.name, selected.has(key), active => {
         if (active) selected.add(key); else selected.delete(key);
         updateButtons();
-      }, item.readOnly));
+      }));
     }
     return group;
   }

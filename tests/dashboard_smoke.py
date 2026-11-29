@@ -73,7 +73,7 @@ def check(worker, data, port):
             settings = request(f"/api/accounts/{profile['id']}/settings")
             assert settings["afk"]["message"] == "Away for a bit."
             assert settings["groupReplies"]["excludedGroupIds"] == ["42"]
-            assert settings["groupReplies"]["autoLeaveReadOnlyGroups"] and settings["autoJoinGroups"]["enabled"]
+            assert settings["groupReplies"]["checkPostingOnJoin"] and settings["autoJoinGroups"]["enabled"]
             status = request("/api/groq")
             assert status["qwenMode"] == "separate" and status["qwenConfigured"]
             return
@@ -83,14 +83,14 @@ def check(worker, data, port):
         endpoint = f"/api/accounts/{profile['id']}"
         settings = request(endpoint + "/settings")
         assert not settings["afk"]["enabled"] and not settings["groupReplies"]["enabled"]
-        assert not settings["groupReplies"]["autoLeaveReadOnlyGroups"] and not settings["autoJoinGroups"]["enabled"]
+        assert not settings["groupReplies"]["checkPostingOnJoin"] and not settings["autoJoinGroups"]["enabled"]
         request(endpoint + "/groups", expected=400)
         request(endpoint + "/groups", method="POST", body={"requestId": "c70407c2-0ee2-4fbe-b501-a7f204a7d53c", "groups": []}, expected=400)
         request(endpoint + "/group-regulars", expected=400)
         settings["afk"]["enabled"] = True
         settings["afk"]["message"] = "Away for a bit."
         settings["groupReplies"]["excludedGroupIds"] = ["42"]
-        settings["groupReplies"]["autoLeaveReadOnlyGroups"] = True
+        settings["groupReplies"]["checkPostingOnJoin"] = True
         settings["autoJoinGroups"]["enabled"] = True
         assert request(endpoint + "/settings", method="PUT", body=settings) == settings
         assert request(endpoint + "/pause", method="POST")["paused"]
