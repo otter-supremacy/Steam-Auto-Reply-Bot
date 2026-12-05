@@ -20,7 +20,7 @@ Download the ZIP and matching `.zip.sha256` file from the same release. On Windo
 2. Run `SteamAutoReplyBot.Desktop.exe`. The settings window uses Microsoft Edge WebView2 when available. The app opens the dashboard in your browser if WebView2 is missing.
 3. Use the tray icon to reopen settings after closing the window. Select **Exit** from the tray menu to stop the bot. To open directly in the tray, run `SteamAutoReplyBot.Desktop.exe --start-in-tray`.
 
-Select **Continue** on the startup popup to open the workspace. The popup and **Owner** tab both link to the creator’s Steam profile. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+Select **Continue** on the startup popup to open the workspace. The popup and **Owner** tab both link to the creator’s Steam profile. [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/)
 
 ![Startup popup with the otter logo, Created by Otter credit, Steam profile link, and Continue button](screenshots/startup-credit.png)
 

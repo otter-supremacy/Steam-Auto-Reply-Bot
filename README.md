@@ -2,7 +2,7 @@
 
 A standalone, open-source Steam chat bot for Windows and Linux. Set up automatic AFK replies for Steam friends and group chats, or use your own Groq API key to generate AI replies. Run it on your computer or a Linux server.
 
-[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md) · [Changelog](CHANGELOG.md) · [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+[Download the Steam auto-reply bot](https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/releases/latest) · [Illustrated setup guide](docs/TUTORIAL.md) · [Changelog](CHANGELOG.md) · [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/)
 
 ![Steam Auto Reply Bot workspace with a connected demo profile, its AFK message, and quiet-hour settings](docs/screenshots/dashboard.png)
 
@@ -47,7 +47,7 @@ The setup guide includes **Group Regulars**, **Groq setup**, and the startup pop
 
 ## Owner
 
-Created and maintained by **Otter**. The startup popup and **Owner** tab link to the owner’s Steam profile. The **Owner** tab also links to the changelog. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+Created and maintained by **Otter**. The startup popup and **Owner** tab link to the owner’s Steam profile. The **Owner** tab also links to the changelog. [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/)
 
 ![Owner tab showing Created by Otter, the otter logo, and the Steam profile and changelog links](docs/screenshots/owner-tab.png)
 

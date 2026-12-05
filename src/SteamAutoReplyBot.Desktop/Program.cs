@@ -258,7 +258,7 @@ internal sealed class TrayApp : ApplicationContext
     private static void OpenAllowedLink(string url)
     {
         if (url is "https://console.groq.com/login" or "https://console.groq.com/keys"
-            or "https://steamcommunity.com/id/pornhub_sex5/"
+            or "https://steamcommunity.com/profiles/76561198801078511/"
             or "https://github.com/otter-supremacy/Steam-Auto-Reply-Bot/blob/main/CHANGELOG.md")
             OpenBrowser(url);
     }
